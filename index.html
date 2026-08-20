@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neta Lumina Style Reference</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111318;color:#e9eaf0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#171920ee;backdrop-filter:blur(12px);border-bottom:1px solid #2b2e38;padding:18px}
+.wrap{max-width:1100px;margin:auto}
+h1{margin:0 0 6px;font-size:24px}
+.sub{color:#969aa8;font-size:14px}
+.controls{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+input{flex:1;min-width:240px;background:#0e1015;color:#fff;border:1px solid #343845;border-radius:9px;padding:12px 14px;font-size:15px;outline:none}
+input:focus{border-color:#737bff}
+button{background:#252936;color:#fff;border:1px solid #3a3e4d;border-radius:8px;padding:10px 14px;cursor:pointer}
+button:hover{background:#303545}
+button.active{background:#4c55c9;border-color:#6670ff}
+main{padding:22px 18px}
+.info{color:#8f94a4;font-size:13px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.card{background:#191c23;border:1px solid #292d38;border-radius:10px;padding:13px;display:flex;align-items:center;gap:10px;min-width:0}
+.name{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;word-break:break-word;flex:1;font-size:14px}
+.copy{flex:none;font-size:12px;padding:8px 10px}
+.toast{position:fixed;right:20px;bottom:20px;background:#252936;border:1px solid #44495a;padding:11px 14px;border-radius:9px;opacity:0;transform:translateY(10px);transition:.2s}
+.toast.show{opacity:1;transform:none}
+.empty{text-align:center;color:#858a99;padding:50px}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>Neta Lumina Style Reference</h1>
+<div class="sub"><span id="total">0</span> styles · click COPY to copy a style tag</div>
+<div class="controls">
+<input id="search" placeholder="Search styles..." autocomplete="off">
+<button id="all" class="active">All</button>
+<button data-letter="0-9">0–9</button>
+<button data-letter="A">A</button><button data-letter="B">B</button>
+<button data-letter="C">C</button><button data-letter="D">D</button>
+<button data-letter="E">E</button><button data-letter="F">F</button>
+<button data-letter="G">G</button><button data-letter="H">H</button>
+<button data-letter="I">I</button><button data-letter="J">J</button>
+<button data-letter="K">K</button><button data-letter="L">L</button>
+<button data-letter="M">M</button><button data-letter="N">N</button>
+<button data-letter="O">O</button><button data-letter="P">P</button>
+<button data-letter="Q">Q</button><button data-letter="R">R</button>
+<button data-letter="S">S</button><button data-letter="T">T</button>
+<button data-letter="U">U</button><button data-letter="V">V</button>
+<button data-letter="W">W</button><button data-letter="X">X</button>
+<button data-letter="Y">Y</button><button data-letter="Z">Z</button>
+</div>
+</div>
+</header>
+<main><div class="wrap">
+<div class="info" id="info"></div>
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty" hidden>No styles found.</div>
+</div></main>
+<div class="toast" id="toast">Copied!</div>
+<script>
+let styles=[], letter="";
+const grid=document.getElementById("grid"), search=document.getElementById("search");
+const info=document.getElementById("info"), empty=document.getElementById("empty"), toast=document.getElementById("toast");
+
+fetch("styles.json").then(r=>r.json()).then(data=>{
+  styles=data;
+  document.getElementById("total").textContent=styles.length.toLocaleString();
+  render();
+});
+
+function render(){
+  const q=search.value.trim().toLowerCase();
+  let arr=styles.filter(s=>{
+    const okQ=!q || s.toLowerCase().includes(q);
+    const first=s.charAt(0).toUpperCase();
+    const okL=!letter || (letter==="0-9" ? /[0-9]/.test(first) : first===letter);
+    return okQ && okL;
+  });
+  info.textContent=`Showing ${arr.length.toLocaleString()} of ${styles.length.toLocaleString()} styles`;
+  grid.innerHTML="";
+  const frag=document.createDocumentFragment();
+  arr.forEach(s=>{
+    const card=document.createElement("div"); card.className="card";
+    const name=document.createElement("div"); name.className="name"; name.textContent=s;
+    const btn=document.createElement("button"); btn.className="copy"; btn.textContent="COPY";
+    btn.onclick=()=>copyStyle(s);
+    card.append(name,btn); frag.append(card);
+  });
+  grid.append(frag);
+  empty.hidden=arr.length!==0;
+}
+function copyStyle(s){
+  navigator.clipboard.writeText(s).then(()=>{
+    toast.textContent=`Copied: ${s}`; toast.classList.add("show");
+    setTimeout(()=>toast.classList.remove("show"),1200);
+  });
+}
+search.addEventListener("input",render);
+document.querySelectorAll("[data-letter]").forEach(b=>b.onclick=()=>{
+  letter=b.dataset.letter;
+  document.querySelectorAll("[data-letter],#all").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active"); render();
+});
+document.getElementById("all").onclick=()=>{
+  letter=""; document.querySelectorAll("[data-letter],#all").forEach(x=>x.classList.remove("active"));
+  document.getElementById("all").classList.add("active"); render();
+};
+</script>
+</body>
+</html>
